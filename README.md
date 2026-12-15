@@ -25,12 +25,19 @@ Am Ende stehen ein **Urteil** (umsetzen / mit Auflagen / Hindernis vor dem Start
 - **Selbstprüfung:** Nach jeder Säule bewertet die KI ihren eigenen Text (0–100) und listet Schwächen auf.
 - **Mindestgrenzen statt Durchschnitt:** Fehlt eine Pflichtgenehmigung oder wird die Liquidität negativ, lautet das Urteil „Hindernis“, egal wie gut der Rest aussieht.
 
-Die Oberfläche ist auf Persisch (von rechts nach links).
+## Sprachen
+
+Die App läuft auf **Persisch, Deutsch und Englisch**. Die Sprache wählt man oben auf der Seite; sie wird im Browser gemerkt.
+
+- **Oberfläche:** Alle Texte laufen über `t()`. Persisch ist die Ausgangssprache im Code; die deutschen und englischen Texte stehen in `i18n/de.json` und `i18n/en.json` (Schlüssel = persischer Text). Nach einer Änderung: `npm run build`.
+- **Richtung und Formate:** Persisch von rechts nach links, Deutsch und Englisch von links nach rechts; Zahlen, Prozent und Monate im Format der Sprache (Deutsch und Englisch mit gregorianischen Monaten).
+- **Währung:** Toman, Euro oder US-Dollar, wählbar im Profil. Auf Deutsch und Englisch starten die zehn Vorlagen mit typischen Zahlen in Euro bzw. Dollar statt Toman, und die Genehmigungen tragen ortsübliche Namen (z. B. Gewerbeanmeldung, Infektionsschutz-Belehrung).
+- **KI-Texte:** Claude schreibt alle Säulen, Prüfungen und den Fortschrittsplan in der gewählten Sprache. Die Anweisungen und Profi-Beispiele bleiben persisch; Claude bekommt zusätzlich Sprache und Währung vorgegeben.
 
 ## Stand
 
 - Prototyp, funktionsfähig.
-- Komplett getestet mit einer simulierten KI-Schnittstelle (alle fünf Säulen, Urteil, Fortschrittsplan, Speichern, Smartphone-Ansicht), dazu 24 automatische Tests. Ein Durchlauf mit dem echten Claude-API-Schlüssel steht noch aus.
+- Komplett getestet mit einer simulierten KI-Schnittstelle (alle fünf Säulen, Urteil, Fortschrittsplan, Speichern, Smartphone-Ansicht), dazu 32 automatische Tests. Ein Durchlauf mit dem echten Claude-API-Schlüssel steht noch aus.
 - **Live:** [kolbenarenji.com/5p](https://kolbenarenji.com/5p). Formular, Finanzmodul und Urteil funktionieren ohne Schlüssel. Für die KI-Texte trägt jeder Besucher seinen eigenen Claude-API-Schlüssel ein; er bleibt in seinem Browser.
 
 ## Starten
@@ -53,9 +60,10 @@ Projekte werden im Browser gespeichert. „Bericht herunterladen“ erzeugt eine
 npm test
 ```
 
-24 automatische Tests, ohne echten API-Schlüssel und ohne Kosten:
+32 automatische Tests, ohne echten API-Schlüssel und ohne Kosten:
 
 - **Finanzmodul:** Für alle zehn Vorlagen geht die Bilanz in jedem Monat auf, und die Monate ergeben die Jahressummen. Break-even, Kapazitätsgrenze, Amortisation, Liquiditätswarnung und Pflichtgenehmigungen werden mit festen Zahlen geprüft.
+- **Sprachen:** Jeder sichtbare Text hat eine deutsche und englische Fassung mit denselben Platzhaltern; die Vorlagen in Euro und Dollar gehen auf, sind im Ziel profitabel und enthalten kein Persisch mehr.
 - **Server:** gegen eine simulierte Claude-API. Geprüft werden normale Antworten, unlesbare Antworten, Ablehnungen, ein fehlender Schlüssel und der Schutz vor Pfad-Tricks.
 
 Die Tests laufen bei jeder Änderung automatisch auf GitHub (GitHub Actions).
@@ -68,6 +76,7 @@ Die Tests laufen bei jeder Änderung automatisch auf GitHub (GitHub Actions).
 | `server.js` | Liefert die Seite aus und leitet Anfragen an die Claude-API weiter. Der API-Schlüssel bleibt auf dem Server. |
 | `public/claude-shim.js` | Verbindet die Seite mit dem eigenen Server und speichert im Browser |
 | `build-page.js` | Erzeugt `public/index.html` aus `app.html` (`npm run build:page`) |
+| `i18n/` | Deutsche und englische Texte (`de.json`, `en.json`); `npm run build` bettet sie in `app.html` ein |
 
 ## Grenzen
 
