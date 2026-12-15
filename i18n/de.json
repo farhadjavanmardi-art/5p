@@ -658,5 +658,8 @@
  "تمرکز": "Schwerpunkt",
  "رفتن به تحلیل ستون‌ها": "Zur Analyse der Säulen",
  "Claude از روی فرم تشخیص می‌دهد این کسب‌وکار دقیقاً چیست و تحلیل حرفه‌ی آن به چه نیاز دارد. این تشخیص در همه‌ی ستون‌ها، بازبینی‌ها و برنامه‌ی پیشرفت به کار می‌رود.": "Claude erkennt aus dem Formular, was dieses Unternehmen genau ist und was eine fachgerechte Analyse braucht. Diese Diagnose fließt in alle Säulen, Prüfungen und den Entwicklungsplan ein.",
- "ساعت": "Stunde"
+ "ساعت": "Stunde",
+ "درخواست‌های شما در این ساعت زیاد شد. کمی بعد دوباره امتحان کنید.": "Sie haben in dieser Stunde viele Anfragen gestellt. Bitte versuchen Sie es etwas später erneut.",
+ "سقف استفاده‌ی امروز پر شده است. فردا دوباره امتحان کنید.": "Das heutige Nutzungslimit ist erreicht. Bitte versuchen Sie es morgen erneut.",
+ "این سرویس فقط از صفحه‌ی 5P در دسترس است.": "Dieser Dienst ist nur über die 5P-Seite erreichbar."
 }

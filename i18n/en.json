@@ -658,5 +658,8 @@
  "تمرکز": "Focus",
  "رفتن به تحلیل ستون‌ها": "Go to the pillar analysis",
  "Claude از روی فرم تشخیص می‌دهد این کسب‌وکار دقیقاً چیست و تحلیل حرفه‌ی آن به چه نیاز دارد. این تشخیص در همه‌ی ستون‌ها، بازبینی‌ها و برنامه‌ی پیشرفت به کار می‌رود.": "From the form, Claude works out exactly what this business is and what a professional analysis of it needs. This diagnosis feeds every pillar, review and the progress plan.",
- "ساعت": "Hour"
+ "ساعت": "Hour",
+ "درخواست‌های شما در این ساعت زیاد شد. کمی بعد دوباره امتحان کنید.": "You have sent many requests this hour. Please try again a little later.",
+ "سقف استفاده‌ی امروز پر شده است. فردا دوباره امتحان کنید.": "Today’s usage limit has been reached. Please try again tomorrow.",
+ "این سرویس فقط از صفحه‌ی 5P در دسترس است.": "This service is only available from the 5P page."
 }
