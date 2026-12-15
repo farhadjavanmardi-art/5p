@@ -843,7 +843,7 @@ async function doExport(){if(!DL){toast(t('دانلود در این نما در 
 /* ================= render + boot ================= */
 const VIEWS={start:viewStart,profile:viewProfile,numbers:viewNumbers,result:viewResult};
 function render(){renderPillars();renderNav();const v=S.view;$('main').replaceChildren(v.startsWith('col-')?viewColumn(+v.slice(4)):VIEWS[v]())}
-document.documentElement.lang=LANG;document.documentElement.dir=LANGS[LANG].dir;
+document.documentElement.lang=LANG;document.documentElement.dir=LANGS[LANG].dir;document.title=t('پنج ستون')+' (5P)';
 $('logoTitle').textContent=t('پنج ستون');$('logoSub').textContent=t('5P · تحلیل هر کسب‌وکار در پنج ستون');
 $('newProj').textContent=t('پروژه‌ی جدید');$('exportBtn').textContent=t('دانلود گزارش');
 $('projSel').setAttribute('aria-label',t('پروژه‌ها'));$('pillars').setAttribute('aria-label',t('پنج ستون'));$('nav').setAttribute('aria-label',t('بخش‌ها'));
