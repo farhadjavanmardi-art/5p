@@ -698,5 +698,8 @@
  "پرسش‌های تکمیلی": "Rückfragen",
  "پاسخ در فرم": "Im Formular beantworten",
  "منابع درآمد": "Umsatzquellen",
- "نیاز سرمایه و تأمین مالی": "Kapitalbedarf und Finanzierung"
+ "نیاز سرمایه و تأمین مالی": "Kapitalbedarf und Finanzierung",
+ "سرمایه‌ی اولیه از کجا پرداخت می‌شود": "Wie wird die Anfangsinvestition bezahlt",
+ "جدا، با پول مالک (نقد بالا بعد از خرید می‌ماند)": "Separat aus Eigenmitteln (die Liquidität oben bleibt nach dem Kauf)",
+ "از همین نقد و وام (مثل طرح بانکی)": "Aus diesen Eigenmitteln und dem Darlehen (wie im Bankplan)"
 }
