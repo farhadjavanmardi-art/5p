@@ -96,6 +96,13 @@ test("without capital items the old single investment still works", () => {
   assert.equal(E.capital.items[0].amount, 600000000);
 });
 
+test("numbers in Persian or Arabic digits are read", () => {
+  const E1 = runEngine(Object.assign(fixture("cafe"), { price: "۹۵۰۰۰", capacity: "٧٥٠٠" }));
+  const E2 = runEngine(fixture("cafe"));
+  assert.equal(E1.cpu, E2.cpu);
+  assert.equal(E1.rows[20].units, E2.rows[20].units);
+});
+
 test("units never exceed capacity", () => {
   const p = fixture("school");
   p.targetUnits = 1000;
