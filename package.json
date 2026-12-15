@@ -10,7 +10,9 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "build:page": "node build-page.js",
-    "test": "node --test"
+    "test": "node --test",
+    "build:i18n": "node i18n/build.js",
+    "build": "node i18n/build.js && node build-page.js"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.131.0"

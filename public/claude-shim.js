@@ -4,6 +4,8 @@
 //   user      -> a single local user
 //   downloads -> a normal file download
 (() => {
+  // Texts go through the page's translator t() when it is loaded; otherwise they stay Persian.
+  const T = (s, ...a) => (typeof window.t === "function" ? window.t(s, ...a) : s);
   const PREFIX = "5p:";
   const store = {
     get(k) { try { const v = localStorage.getItem(PREFIX + k); return v ? JSON.parse(v) : undefined; } catch { return undefined; } },
@@ -50,11 +52,11 @@
         signal: opts.signal,
       });
     } catch (e) {
-      if (e && e.name === "AbortError") throw { code: "cancelled", message: "متوقف شد." };
-      throw { code: "network", message: "سرور در دسترس نیست. آیا npm start اجرا شده؟" };
+      if (e && e.name === "AbortError") throw { code: "cancelled", message: T('متوقف شد.') };
+      throw { code: "network", message: T('سرور در دسترس نیست. آیا npm start اجرا شده؟') };
     }
     const body = await res.json().catch(() => ({}));
-    if (!res.ok) throw { code: body.code || "server_error", message: body.message || "خطای سرور" };
+    if (!res.ok) throw { code: body.code || "server_error", message: body.code === "api_error" ? T("خطای Claude API") : T(body.message || "خطای سرور") };
     return body.data;
   }
   const sample = Object.assign((input, opts) => ask(input, opts).then((d) => ({ text: JSON.stringify(d), truncated: false })), { json: ask });
