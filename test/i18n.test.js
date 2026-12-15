@@ -21,7 +21,7 @@ function literalKeys(src, fn) {
 }
 function load(lang) {
   const ctx = vm.createContext({ localStorage: { getItem: () => lang } });
-  vm.runInContext(engineSrc + ";globalThis.api={t,makeProfile,runEngine,engineWarnings,fmtM,pct,monthName,COLS,SECTORS,COUNTRIES,UNIT_SUGGEST,LANG,I18N,BASE,clone,setCur:c=>{CUR=c}};", ctx);
+  vm.runInContext(engineSrc + ";globalThis.api={t,makeProfile,runEngine,engineWarnings,fmtM,pct,monthName,COLS,COUNTRIES,UNIT_SUGGEST,LANG,I18N,BASE,clone,setCur:c=>{CUR=c}};", ctx);
   return ctx.api;
 }
 const ph = (s) => (s.match(/\{(\d+|cur)\}/g) || []).sort().join(",");
@@ -38,11 +38,10 @@ test("every Persian text passed to t() or T() has German and English", () => {
   assert.deepEqual(missing, []);
 });
 
-test("texts shown from data (pillars, sections, business types, countries) are translated", () => {
-  const { COLS, SECTORS, COUNTRIES, UNIT_SUGGEST, BASE } = load("fa");
+test("texts shown from data (pillars, sections, countries, units) are translated", () => {
+  const { COLS, COUNTRIES, UNIT_SUGGEST, BASE } = load("fa");
   const need = [];
   for (const c of COLS) { need.push(c.title, c.purpose); c.sections.forEach((s) => need.push(s.t)); }
-  for (const s of SECTORS) { need.push(s.label, ...s.reqs); s.types.forEach(([n, u]) => need.push(n, u)); }
   BASE.fixedCosts.forEach((c) => need.push(c.name)); need.push(BASE.unitName);
   Object.values(COUNTRIES).forEach((c) => need.push(c.label)); need.push(...UNIT_SUGGEST);
   const missing = [...new Set(need.filter((k) => k && FA.test(k) && (!(k in de) || !(k in en))))];
@@ -70,14 +69,11 @@ test("t() fills placeholders, currency and hides #context", () => {
 for (const lang of ["de", "en"]) {
   test(`${lang}: a new profile is in ${lang === "de" ? "euros" : "dollars"}, fully translated, and the engine balances`, () => {
     const api = load(lang);
-    for (const s of api.SECTORS) for (const [n] of s.types) {
-      const p = api.makeProfile(n);
-      assert.equal(p.currency, lang === "de" ? "EUR" : "USD");
-      assert.ok(!FA.test(p.bizType + p.unitName), `${n}: Persian left in ${p.bizType}/${p.unitName}`);
-      for (const c of p.fixedCosts) assert.ok(!FA.test(c.name), `${n}: ${c.name}`);
-      for (const r of s.reqs) assert.ok(!FA.test(api.t(r)), `${n}: requirement ${r}`);
-    }
-    const p = Object.assign(api.makeProfile("کافه"), { price: 3.8, varPerUnit: 0.9, currentUnits: 1500, targetUnits: 4000, capacity: 7500,
+    const p0 = api.makeProfile();
+    assert.equal(p0.currency, lang === "de" ? "EUR" : "USD");
+    assert.ok(!FA.test(p0.unitName), `Persian left in ${p0.unitName}`);
+    for (const c of p0.fixedCosts) assert.ok(!FA.test(c.name), c.name);
+    const p = Object.assign(api.makeProfile(), { price: 3.8, varPerUnit: 0.9, currentUnits: 1500, targetUnits: 4000, capacity: 7500,
       staff: [{ role: "Barista", payType: "fixed", amount: 3600 }], initialInvest: 80000, startCash: 15000 });
     p.fixedCosts[0].amount = 1800; p.fixedCosts[1].amount = 300;
     api.setCur(p.currency);

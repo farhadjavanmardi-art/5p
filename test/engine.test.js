@@ -1,4 +1,4 @@
-// Tests for the financial engine and the business catalog inside app.html (the part above "state").
+// Tests for the financial engine and the pillar definitions inside app.html (the part above "state").
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -8,8 +8,8 @@ const html = fs.readFileSync(new URL("../app.html", import.meta.url), "utf8");
 const script = html.split("<script>")[1].split("</script>")[0];
 const engineSrc = script.split("/* ================= state")[0];
 const ctx = vm.createContext({});
-vm.runInContext(engineSrc + ";globalThis.api={runEngine,engineWarnings,detScores,makeProfile,findType,SECTORS,BASE,clone,COLS,EXAMPLE_BIZ};", ctx);
-const { runEngine, engineWarnings, detScores, makeProfile, findType, SECTORS, BASE, clone, COLS, EXAMPLE_BIZ } = ctx.api;
+vm.runInContext(engineSrc + ";globalThis.api={runEngine,engineWarnings,detScores,makeProfile,BASE,clone,COLS};", ctx);
+const { runEngine, engineWarnings, detScores, makeProfile, BASE, clone, COLS } = ctx.api;
 
 // Fixed test businesses (toman), entered the way an owner would fill the form.
 const FIX = {
@@ -41,7 +41,7 @@ for (const key of Object.keys(FIX)) {
 }
 
 test("an empty new profile does not break the engine", () => {
-  const E = runEngine(makeProfile(""));
+  const E = runEngine(makeProfile());
   assert.ok(E.maxGap < 1 && E.sumCheck);
 });
 
@@ -87,27 +87,37 @@ test("a missing mandatory permit is a blocker", () => {
   assert.equal(detScores(p, runEngine(p)).blockers.length, 0);
 });
 
-test("the business catalog is complete and consistent", () => {
-  const all = SECTORS.flatMap((s) => s.types.map(([n, u]) => ({ s, n, u })));
-  assert.ok(SECTORS.length >= 12 && all.length >= 90, `${SECTORS.length} sectors, ${all.length} types`);
-  assert.equal(new Set(all.map((x) => x.n)).size, all.length, "duplicate type names");
-  for (const { s, n, u } of all) {
-    assert.ok(u, `${n} has no unit`);
-    assert.ok(s.reqs.length >= 3, `${s.id} needs common requirements`);
-    const p = makeProfile(n);
-    assert.equal(p.sector, s.id); assert.equal(p.unitName, u); assert.equal(p.bizType, n);
-    assert.equal(p.price, 0, "no example numbers"); assert.equal(p.targetUnits, 0);
-  }
-  assert.equal(findType("کسب‌وکاری که در فهرست نیست"), null);
-  assert.equal(makeProfile("تعمیر دوچرخه", "home").sector, "home");
+test("there are no business types and no example businesses in the app", () => {
+  for (const name of ["SECTORS", "findType", "typeSelect", "EXAMPLE_BIZ", "EXAMPLES_PRO", "leakFlags", "نانوایی آفتاب"]) assert.ok(!script.includes(name), `${name} is still in the page`);
+  for (const c of COLS) for (const s of c.sections) assert.equal(s.eg, undefined, `pillar ${c.id} section ${s.no} has an example`);
+  const p = makeProfile();
+  assert.equal(p.bizType, ""); assert.equal(p.price, 0); assert.equal(p.targetUnits, 0); assert.deepEqual([...p.reqs], []);
 });
 
-test("every text section has a professional example about the imaginary business only", () => {
-  for (const c of COLS) for (const s of c.sections) {
-    if (s.k === "engine") continue;
-    assert.ok(s.eg && s.eg.length > 80, `pillar ${c.id} section ${s.no} has no example`);
+test("every pillar has a professional method and every text section has its must-haves", () => {
+  for (const c of COLS) {
+    assert.ok(c.method && c.method.length > 300, `pillar ${c.id} has no method`);
+    for (const s of c.sections) if (s.k !== "engine") assert.ok(s.ex && s.must && s.must.length >= 1, `pillar ${c.id} section ${s.no}`);
   }
-  for (const s of SECTORS) for (const [n] of s.types) assert.ok(!n.includes(EXAMPLE_BIZ));
+});
+
+test("every intake field reaches the prompt", () => {
+  const fn = script.slice(script.indexOf("function profileForPrompt"), script.indexOf("function engineForPrompt"));
+  const skip = new Set(["currency", "country", "pillars", "unitsPerCustomer", "price", "currentUnits", "targetUnits", "rampMonths", "capacity", "season", "peak", "varPerUnit", "feePct", "repeatPct",
+    "initialInvest", "startCash", "loanAmount", "loanRate", "loanMonths", "inflation", "taxPct", "ownerDrawPct", "startMonth", "startYear"]);
+  for (const k of Object.keys(BASE)) if (!skip.has(k)) assert.ok(fn.includes(`p.${k}`) || fn.includes(`o('${k}')`), `${k} is not sent to Claude`);
+  for (const k of ["country", "season", "peak"]) assert.ok(fn.includes(`p.${k}`), k);
+});
+
+test("the diagnosis feeds every pillar, review and plan prompt and runs first", () => {
+  const ctxFn = script.slice(script.indexOf("function context()"), script.indexOf("/* Optional remote config"));
+  assert.ok(ctxFn.includes("diagForPrompt()"));
+  for (const f of ["function genPrompt", "function reviewPrompt", "function planPrompt", "function diagPrompt"]) {
+    const i = script.indexOf(f); assert.ok(i > 0, f);
+    assert.ok(script.slice(i, i + 3000).includes("context()"), `${f} has no context`);
+  }
+  assert.ok(script.includes("runJob(withDiag(["), "jobs must run the diagnosis first");
+  assert.ok(/pillar_focus/.test(script.slice(script.indexOf("function genPrompt"), script.indexOf("function colText"))));
 });
 
 test("public/index.html is built from the current app.html", () => {
