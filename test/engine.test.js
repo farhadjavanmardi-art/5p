@@ -56,6 +56,37 @@ test("break-even = fixed costs / contribution per unit", () => {
   assert.equal(E.bep, 80);
 });
 
+test("other revenue streams add to price, cost and contribution per unit", () => {
+  const p = Object.assign(fixture("cafe"), { feePct: 0, staff: [], streams: [{ name: "کیک", price: 100000, varPerUnit: 40000, ratio: 0.5 }, { name: "خالی", price: 0, ratio: 1 }] });
+  const base = runEngine(Object.assign(fixture("cafe"), { feePct: 0, staff: [] }));
+  const E = runEngine(p);
+  assert.equal(E.cpu, base.cpu + 0.5 * (100000 - 40000));
+  assert.equal(E.revStreams.length, 2);
+  assert.ok(Math.abs(E.revStreams.reduce((a, r) => a + r.share, 0) - 1) < 1e-9);
+  assert.ok(Math.abs(E.years[0].rev * E.revStreams[1].share - E.rows.slice(0, 12).reduce((a, r) => a + r.units, 0) * 50000) < 1);
+  assert.ok(E.maxGap < 1);
+});
+
+test("itemized capital replaces the single investment and is depreciated per item", () => {
+  const p = Object.assign(fixture("school"), { capex: [{ name: "تجهیزات", amount: 360000000, life: 3 }, { name: "راه‌اندازی", amount: 60000000, life: 0 }] });
+  const E = runEngine(p);
+  assert.equal(E.capital.invest, 420000000);
+  assert.equal(E.rows[0].dep, 10000000 + 60000000);
+  assert.equal(E.rows[1].dep, 10000000);
+  assert.ok(Math.abs(E.rows[35].fixedAssets) < 1);
+  assert.ok(E.maxGap < 1, `balance gap ${E.maxGap}`);
+  assert.equal(E.capital.need, 420000000 + 100000000 + 200000000);
+  assert.equal(E.capital.equity + E.capital.loan, E.capital.need);
+});
+
+test("without capital items the old single investment still works", () => {
+  const E = runEngine(fixture("salon"));
+  assert.equal(E.capital.invest, 600000000);
+  assert.equal(E.rows[0].dep, 600000000 / 60);
+  assert.equal(E.capital.items.length, 1);
+  assert.equal(E.capital.items[0].amount, 600000000);
+});
+
 test("units never exceed capacity", () => {
   const p = fixture("school");
   p.targetUnits = 1000;
