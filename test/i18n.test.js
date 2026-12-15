@@ -21,7 +21,7 @@ function literalKeys(src, fn) {
 }
 function load(lang) {
   const ctx = vm.createContext({ localStorage: { getItem: () => lang } });
-  vm.runInContext(engineSrc + ";globalThis.api={t,makeProfile,runEngine,engineWarnings,fmtM,pct,monthName,COLS,TEMPLATES,COUNTRIES,UNIT_SUGGEST,LANG,I18N,setCur:c=>{CUR=c}};", ctx);
+  vm.runInContext(engineSrc + ";globalThis.api={t,makeProfile,runEngine,engineWarnings,fmtM,pct,monthName,COLS,SECTORS,COUNTRIES,UNIT_SUGGEST,LANG,I18N,BASE,clone,setCur:c=>{CUR=c}};", ctx);
   return ctx.api;
 }
 const ph = (s) => (s.match(/\{(\d+|cur)\}/g) || []).sort().join(",");
@@ -38,16 +38,14 @@ test("every Persian text passed to t() or T() has German and English", () => {
   assert.deepEqual(missing, []);
 });
 
-test("texts shown from data (pillars, sections, templates, countries) are translated", () => {
-  const { COLS, TEMPLATES, COUNTRIES, UNIT_SUGGEST } = load("fa");
+test("texts shown from data (pillars, sections, business types, countries) are translated", () => {
+  const { COLS, SECTORS, COUNTRIES, UNIT_SUGGEST, BASE } = load("fa");
   const need = [];
   for (const c of COLS) { need.push(c.title, c.purpose); c.sections.forEach((s) => need.push(s.t)); }
-  for (const tp of Object.values(TEMPLATES)) {
-    const p = tp.p; need.push(tp.label, p.unitName, p.bizType);
-    (p.staff || []).forEach((s) => need.push(s.role)); (p.fixedCosts || []).forEach((c) => need.push(c.name)); (p.reqs || []).forEach((r) => need.push(r.name));
-  }
+  for (const s of SECTORS) { need.push(s.label, ...s.reqs); s.types.forEach(([n, u]) => need.push(n, u)); }
+  BASE.fixedCosts.forEach((c) => need.push(c.name)); need.push(BASE.unitName);
   Object.values(COUNTRIES).forEach((c) => need.push(c.label)); need.push(...UNIT_SUGGEST);
-  const missing = need.filter((k) => k && FA.test(k) && (!(k in de) || !(k in en)));
+  const missing = [...new Set(need.filter((k) => k && FA.test(k) && (!(k in de) || !(k in en))))];
   assert.deepEqual(missing, []);
 });
 
@@ -70,23 +68,23 @@ test("t() fills placeholders, currency and hides #context", () => {
 });
 
 for (const lang of ["de", "en"]) {
-  test(`${lang}: templates use ${lang === "de" ? "euros" : "dollars"}, translated texts, and still balance`, () => {
+  test(`${lang}: a new profile is in ${lang === "de" ? "euros" : "dollars"}, fully translated, and the engine balances`, () => {
     const api = load(lang);
-    for (const key of Object.keys(api.TEMPLATES)) {
-      const p = api.makeProfile(key);
+    for (const s of api.SECTORS) for (const [n] of s.types) {
+      const p = api.makeProfile(n);
       assert.equal(p.currency, lang === "de" ? "EUR" : "USD");
-      assert.ok(!FA.test(p.name + p.unitName + p.bizType), `${key}: Persian left in ${p.name}/${p.unitName}`);
-      for (const s of [...p.staff.map((x) => x.role), ...p.fixedCosts.map((x) => x.name), ...p.reqs.map((x) => x.name)]) assert.ok(!FA.test(s), `${key}: ${s}`);
-      api.setCur(p.currency);
-      const E = api.runEngine(p);
-      assert.ok(E.maxGap < 1 && E.sumCheck, `${key}: engine check`);
-      if (key !== "other") {
-        assert.ok(p.price > 0 && p.price < 5000, `${key}: price ${p.price} looks like toman`);
-        assert.ok(Number.isFinite(E.bep) && E.bep < p.targetUnits, `${key}: break-even ${E.bep} not below target ${p.targetUnits}`);
-        assert.ok(E.today.ebitda < E.target.ebitda && E.target.ebitda > 0, `${key}: target should be profitable`);
-      }
-      for (const w of api.engineWarnings(p, E)) assert.ok(!FA.test(w.text), `${key}: warning still Persian: ${w.text}`);
+      assert.ok(!FA.test(p.bizType + p.unitName), `${n}: Persian left in ${p.bizType}/${p.unitName}`);
+      for (const c of p.fixedCosts) assert.ok(!FA.test(c.name), `${n}: ${c.name}`);
+      for (const r of s.reqs) assert.ok(!FA.test(api.t(r)), `${n}: requirement ${r}`);
     }
+    const p = Object.assign(api.makeProfile("کافه"), { price: 3.8, varPerUnit: 0.9, currentUnits: 1500, targetUnits: 4000, capacity: 7500,
+      staff: [{ role: "Barista", payType: "fixed", amount: 3600 }], initialInvest: 80000, startCash: 15000 });
+    p.fixedCosts[0].amount = 1800; p.fixedCosts[1].amount = 300;
+    api.setCur(p.currency);
+    const E = api.runEngine(p);
+    assert.ok(E.maxGap < 1 && E.sumCheck);
+    assert.ok(E.bep < p.targetUnits && E.target.ebitda > 0);
+    for (const w of api.engineWarnings(p, E)) assert.ok(!FA.test(w.text), `warning still Persian: ${w.text}`);
   });
 }
 
