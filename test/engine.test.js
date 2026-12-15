@@ -79,6 +79,15 @@ test("itemized capital replaces the single investment and is depreciated per ite
   assert.equal(E.capital.equity + E.capital.loan, E.capital.need);
 });
 
+test("an investment paid from cash and loan reduces opening cash, not owner equity", () => {
+  const p = Object.assign(fixture("school"), { fundInvest: "cash", startCash: 150000000, loanAmount: 500000000 });
+  const E = runEngine(p);
+  assert.equal(E.capital.openCash, 150000000 + 500000000 - 600000000);
+  assert.equal(E.capital.equity, 150000000);
+  assert.equal(E.capital.need, E.capital.equity + E.capital.loan);
+  assert.ok(E.maxGap < 1, `balance gap ${E.maxGap}`);
+});
+
 test("without capital items the old single investment still works", () => {
   const E = runEngine(fixture("salon"));
   assert.equal(E.capital.invest, 600000000);
